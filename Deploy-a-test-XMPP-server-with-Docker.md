@@ -8,7 +8,9 @@ EdgeVPN relies on XMPP services to bootstrap nodes into the VPN. This how-to gui
 
 ### Step 1: Install Docker
 
-Make sure you have Docker installed in your system. This tutorial has been tested on Ubuntu 18.04. You may [follow Follow a guide on how to install Docker for your system](https://docs.docker.com/engine/install/ubuntu/), or follow these instructions to install Docker and other dependences if you use Ubuntu 18.04:
+Make sure you have Docker installed in your system. 
+
+You may [follow a guide on how to install Docker for your system](https://docs.docker.com/engine/install/ubuntu/), or you may follow the instructions below to install Docker (and other EdgeVPN dependences) if you are using Ubuntu 18.04:
 
 ```
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
@@ -69,19 +71,4 @@ Then, create a group:
 
 ### Step 5: Configure EdgeVPN
 
-Follow the instructions on how to install EdgeVPN, and install the software in two computers. Configure each computer’s EdgeVPN config.json file. The important configuration entries to connect to your server are in the “Signal” module. Here’s the snippet for test1:
-
-```
-  "Signal": {
-    "Enabled": true,
-    "Overlays": {
-      "1010001": {
-        "HostAddress": “A.B.C.D”,
-        "Port": "5222",
-        "Username": “test1@openfire.local”,
-        "Password": “password_test1”,
-        "AuthenticationMethod": "PASSWORD"
-      }
-    }
-  },
-```
+[Follow the instructions on how to install EdgeVPN using Docker](Deploy-EdgeVPN-with-Docker) to setup two containers for users test1 and test2
