@@ -54,7 +54,7 @@ Then, create a group:
 
 Follow the instructions on how to install EdgeVPN, and install the software in two computers. Configure each computer’s EdgeVPN config.json file. The important configuration entries to connect to your server are in the “Signal” module. Here’s the snippet for test1:
 
-```json
+```
   "Signal": {
     "Enabled": true,
     "Overlays": {
