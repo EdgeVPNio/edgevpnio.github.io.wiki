@@ -189,3 +189,39 @@ This module configures information for an (optional) overlay visualizer service
     "NodeName": "nd-001"
   },
 ```
+## BridgeController module
+
+This module configures the software switch/bridge used by EdgeVPN
+
+*TODO* Why/what are dependencies?
+
+*TODO* need Ken's input
+
+Example:
+
+```
+  "BridgeController": {
+    "Dependencies": [
+      "Logger",
+      "LinkManager"
+    ],
+    "SdnListenAddress": "",
+    "SdnListenPort": 5802,
+    "Overlays": {
+      "101000F": {
+        "Type": "OVS",
+        "BridgeName": "ipopbr",
+        "IP4": "10.10.10.1",
+        "PrefixLen": 16,
+        "MTU": 1410,
+        "STP": false,
+        "AutoDelete": true,
+        "SDNController": {
+          "ConnectionType": "tcp",
+          "HostName": "127.0.0.1",
+          "Port": "6633"
+        }
+      }
+    }
+  }
+```
