@@ -252,7 +252,7 @@ For this demo, you need to create two Evio configuration files, config-001.json 
 } 
 ```
 
-To copy these configuration files into the mn.d1 and mn.d2 and run EdgeVPN.io, copy and run the following Bash script on your host:
+To copy these configuration files into the mn.d1 and mn.d2 and run EdgeVPN.io, copy and run the following Bash script on your host; save this as run-evio.sh, chmod it to 755 and run:
 
 ```
 #!/bin/bash
@@ -265,6 +265,15 @@ docker exec -it mn.d2 /bin/bash -c "/etc/init.d/openvswitch-switch start"
 
 docker exec -it mn.d1 /bin/bash -c "nohup /opt/edge-vpnio/evio-start"
 docker exec -it mn.d2 /bin/bash -c "nohup /opt/edge-vpnio/evio-start"
+```
+
+If you do a docker ps at this point you should see:
+
+```
+CONTAINER ID        IMAGE                                COMMAND             CREATED             STATUS              PORTS                                                                                                                                                                                                                                                                                                          NAMES
+a008fefec3bc        edgevpnio/evio-node-mininet:latest   "/bin/bash"         3 minutes ago       Up 3 minutes                                                                                                                                                                                                                                                                                                                       mn.d2
+a93fcc69b2ba        edgevpnio/evio-node-mininet:latest   "/bin/bash"         3 minutes ago       Up 3 minutes                                                                                                                                                                                                                                                                                                                       mn.d1
+37c64df491c1        edgevpnio/openfire_edgevpn_demo      "/sbin/my_init"     5 minutes ago       Up 5 minutes        5000-5221/tcp, 0.0.0.0:5222-5223->5222-5223/tcp, 5224-5228/tcp, 0.0.0.0:5229->5229/tcp, 5230-5268/tcp, 0.0.0.0:5269->5269/tcp, 5270-5274/tcp, 0.0.0.0:5275->5275/tcp, 0.0.0.0:7070->7070/tcp, 0.0.0.0:7443->7443/tcp, 0.0.0.0:7777->7777/tcp, 5276-6000/tcp, 9091/tcp, 5000-6000/udp, 0.0.0.0:9090->9090/tcp   openfire
 ```
 
 Now you should be able to log in to a container, and ping it over the Evio interface (example below assumes you configured Y.Y.Y.Y as 192.168.10.1 for mn.d1)
