@@ -252,3 +252,24 @@ For this demo, you need to create two Evio configuration files, config-001.json 
 } 
 ```
 
+To copy these configuration files into the mn.d1 and mn.d2 and run EdgeVPN.io, copy and run the following Bash script on your host:
+
+```
+#!/bin/bash
+
+docker cp config-001.json mn.d1:/etc/opt/edge-vpnio/config.json
+docker cp config-002.json mn.d2:/etc/opt/edge-vpnio/config.json
+
+docker exec -it mn.d1 /bin/bash -c "/etc/init.d/openvswitch-switch start"
+docker exec -it mn.d2 /bin/bash -c "/etc/init.d/openvswitch-switch start"
+
+docker exec -it mn.d1 /bin/bash -c "nohup /opt/edge-vpnio/evio-start"
+docker exec -it mn.d2 /bin/bash -c "nohup /opt/edge-vpnio/evio-start"
+```
+
+Now you should be able to log in to a container, and ping it over the Evio interface (example below assumes you configured Y.Y.Y.Y as 192.168.10.1 for mn.d1)
+
+```
+docker exec -it mn.d1 /bin/bash
+ping 192.168.10.2
+```
