@@ -273,3 +273,21 @@ Now you should be able to log in to a container, and ping it over the Evio inter
 docker exec -it mn.d1 /bin/bash
 ping 192.168.10.2
 ```
+
+
+## Notes
+
+This is the Dockerfile that has been used to create the evio-node-mininet image:
+
+```
+FROM evio-base:latest
+WORKDIR /root/
+COPY ./edge-vpnio_20.7_amd64.deb .
+RUN apt-get install -y ./edge-vpnio_20.7_amd64.deb && rm -rf /var/lib/apt/lists/* && apt-get autoclean
+RUN apt-get update && apt-get install -y \
+    net-tools \
+    iputils-ping \
+    iproute2
+
+CMD /bin/bash
+```
