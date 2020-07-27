@@ -284,6 +284,45 @@ ping 192.168.10.2
 ```
 
 
+Here's an example output from the console within mn.d1 - note that packets sent through the Evio patch bridge brl1234567 (192.168.10.1) are tunneled through the mininet interface d1-eth0 (10.0.0.251), and that the emulated round-trip time is around 200ms:
+
+```
+ubuntu@ip-172-31-1-225:~$ docker exec -it mn.d1 /bin/bash
+root@d1:~# ip a
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: ovs-system: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ether ee:5c:7f:9c:a5:7c brd ff:ff:ff:ff:ff:ff
+3: edgbr1234567: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1410 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/ether a2:ec:bc:1f:e8:4e brd ff:ff:ff:ff:ff:ff
+4: brl1234567: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1410 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/ether b6:f1:a5:19:93:47 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.10.1/24 scope global brl1234567
+       valid_lft forever preferred_lft forever
+5: tnl-a26447b: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ether d6:32:22:82:62:c1 brd ff:ff:ff:ff:ff:ff
+19: eth0@if20: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+    link/ether 02:42:ac:11:00:03 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 172.17.0.3/16 brd 172.17.255.255 scope global eth0
+       valid_lft forever preferred_lft forever
+24: d1-eth0@if23: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 02:e5:38:3e:6a:37 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.0.0.251/8 scope global d1-eth0
+       valid_lft forever preferred_lft forever
+root@d1:~# ping 192.168.10.2
+PING 192.168.10.2 (192.168.10.2) 56(84) bytes of data.
+64 bytes from 192.168.10.2: icmp_seq=1 ttl=64 time=420 ms
+64 bytes from 192.168.10.2: icmp_seq=2 ttl=64 time=200 ms
+64 bytes from 192.168.10.2: icmp_seq=3 ttl=64 time=200 ms
+^C
+--- 192.168.10.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 200.709/274.137/420.985/103.838 ms
+```
+
+
 ## Notes
 
 This is the Dockerfile that has been used to create the evio-node-mininet image:
