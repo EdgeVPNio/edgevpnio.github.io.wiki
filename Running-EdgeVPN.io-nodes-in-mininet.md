@@ -6,7 +6,9 @@ This document describes how to run EdgeVPN.io nodes as endpoints in a simulated 
 
 ## Roadmap
 
-The setup to run an emulated network requires the following steps, which have been tested on an Ubuntu 18.04 platform:
+The setup to run an emulated network requires the following steps.
+
+**Note:** these steps have been tested on an Ubuntu 18.04 LTS platform:
 
 * Install Docker and mininet/containernet on your host
 * Deploy an Openfire container to serve as a local XMPP server
@@ -15,8 +17,238 @@ The setup to run an emulated network requires the following steps, which have be
 
 ## Install Docker and mininet/containernet on your host
 
-[Follow the EdgeVPN.io documentation](/dockeredgevpn) on how to configure Docker for your host
+Run the following commands to configure Docker and Open vSwitch for your host:
+
+```
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu bionic stable"
+sudo apt-get update -y
+sudo apt-get install -y openvswitch-switch \
+                        python3 python3-pip python3-venv \
+                        apt-transport-https \
+                        ca-certificates \
+                        curl git \
+                        software-properties-common \
+                        containerd.io \
+                        docker-ce-cli \
+                        docker-ce 
+groupadd -f docker
+sudo usermod -a -G docker $USER
+```
+**Note:** log into another shell after these commands so the user is able to run Docker commands
 
 [Follow the instructions from the Containernet manual](https://containernet.github.io/#installation) to install Mininet and Containernet on your host
 
+## Deploy an Openfire container to serve as a local XMPP server
+
+We have created a pre-configured Openfire Docker container that makes it easy to run an XMPP server on your local host. To get it started, run:
+
+```
+docker run --name openfire -d -p 9090:9090 -p 5222:5222 -p 5269:5269 -p 5223:5223 -p 7443:7443 -p 7777:7777 -p 7070:7070 -p 5229:5229 -p 5275:5275 edgevpnio/openfire_edgevpn_demo
+```
+
+## Configure and deploy a Mininet topology
+
+We'll make use of a simple example based on the Containernet demo. Save the code below to a start-mininet.py file:
+
+```
+"""
+Example topology with two containers (d1, d2),
+two switches, and one controller:
+
+          - (c)-
+         |      |
+(d1) - (s1) - (s2) - (d2)
+"""
+from mininet.net import Containernet
+from mininet.node import Controller
+from mininet.cli import CLI
+from mininet.link import TCLink
+from mininet.log import info, setLogLevel
+setLogLevel('info')
+
+net = Containernet(controller=Controller)
+info('*** Adding controller\n')
+net.addController('c0')
+info('*** Adding docker containers using evio-node-mininet images\n')
+d1 = net.addDocker('d1', ip='10.0.0.251', dimage="evio-node-mininet:latest")
+d2 = net.addDocker('d2', ip='10.0.0.252', dimage="evio-node-mininet:latest")
+info('*** Adding switches\n')
+s1 = net.addSwitch('s1')
+s2 = net.addSwitch('s2')
+info('*** Creating links\n')
+net.addLink(d1, s1)
+net.addLink(s1, s2, cls=TCLink, delay='100ms', bw=1)
+net.addLink(s2, d2)
+info('*** Starting network\n')
+net.start()
+info('*** Testing connectivity\n')
+net.ping([d1, d2])
+info('*** Running CLI\n')
+CLI(net)
+info('*** Stopping network')
+net.stop()
+```
+
+Then, execute this program with:
+
+```
+sudo python3 start-mininet.py
+```
+
+This should start a simple topology with two hosts (10.0.0.251, and 10.0.0.252), and do a ping test between them. If all goes well, two containers (named mn.d1 and mn.d2) should be running on your host, and you should see the following in your terminal:
+
+```
+*** Adding controller
+*** Adding docker containers using ubuntu:trusty images
+1: 
+d1: kwargs {'ip': '10.0.0.251'}
+d1: update resources {'cpu_quota': -1}
+1: 
+d2: kwargs {'ip': '10.0.0.252'}
+d2: update resources {'cpu_quota': -1}
+*** Adding switches
+*** Creating links
+(1.00Mbit 100ms delay) (1.00Mbit 100ms delay) (1.00Mbit 100ms delay) (1.00Mbit 100ms delay) *** Starting network
+*** Configuring hosts
+d1 d2 
+*** Starting controller
+c0 
+*** Starting 2 switches
+s1 (1.00Mbit 100ms delay) s2 (1.00Mbit 100ms delay) ...(1.00Mbit 100ms delay) (1.00Mbit 100ms delay) 
+*** Testing connectivity
+d1 -> d2 
+d2 -> d1 
+*** Results: 0% dropped (2/2 received)
+*** Running CLI
+*** Starting CLI:
+containernet> 
+```
+
+## Configure and deploy EdgeVPN.io
+
+The containers mn.d1 and mn.d2 are now running and are pingable over the 10.0.0.* interface, but they are not yet running EdgeVPN.io. The next step is to copy configuration files and run EdgeVPN.io in the two containers.
+
+### Setup the configuration file
+
+For this demo, you need to create two Evio configuration files, config-001.json and config-002.json. Copy the template below, and replace:
+
+* X.X.X.X with the IP address of the Openfire Docker container you just started above
+* Y.Y.Y.Y with the IP address of the Evio node - for instance, 192.168.10.1 for config-001.json and 192.168.10.2 for config-002.json
+
+```
+{
+  "CFx": {
+    "Model": "Default",
+    "Overlays": [
+      "1234567"
+    ]
+  },
+  "Logger": {
+    "LogLevel": "DEBUG",
+    "Device": "File",
+    "Directory": "/var/log/edge-vpnio/",
+    "CtrlLogFileName": "ctrl.log",
+    "TincanLogFileName": "tincan_log",
+    "MaxFileSize": 10000000,
+    "MaxArchives": 1
+  },
+  "Signal": {
+    "Enabled": true,
+    "Overlays": {
+      "1234567": {
+        "HostAddress": "X.X.X.X",
+        "Port": "5222",
+        "Username": "test1@openfire.local",
+        "Password": "password_test1",
+        "AuthenticationMethod": "PASSWORD"
+      }
+    }
+  },
+  "Topology": {
+    "PeerDiscoveryCoalesce": 1,
+    "Overlays": {
+      "1234567": {
+        "Name": "SymphonyRing",
+        "Description": "Scalable Symphony Ring Overlay for Bounded Flooding.",
+        "MaxSuccessors": 2,
+        "MaxOnDemandEdges": 1,
+        "MaxConcurrentEdgeSetup": 5,
+        "Role": "Switch"
+     }
+    }
+  },
+  "LinkManager": {
+    "Dependencies": [
+      "Logger",
+      "TincanInterface",
+      "Signal"
+    ],
+    "Stun": [
+      "stun.l.google.com:19302",
+      "stun1.l.google.com:19302"
+    ],
+    "Overlays": {
+      "1234567": {
+        "Type": "TUNNEL",
+        "IgnoredNetInterfaces": [ "eth1", "eth0" ],
+        "TapName": "tnl-"
+      }
+    }
+  },
+  "OverlayVisualizer": {
+    "Enabled": false,
+    "TimerInterval": 25,
+    "WebServiceAddress": "",
+    "NodeName": "n1"
+  },
+  "BridgeController": {
+    "Dependencies": [
+      "Logger",
+      "LinkManager"
+    ],
+    "BoundedFlood": {
+      "OverlayId": "1234567",
+      "LogDir": "/var/log/edge-vpnio/",
+      "LogFilename": "bf.log",
+      "LogLevel": "DEBUG",
+      "BridgeName": "edgbr",
+      "DemandThreshold": "100M",
+      "FlowIdleTimeout": 60,
+      "FlowHardTimeout": 60,
+      "MulticastBroadcastInterval": 60,
+      "MaxBytes": 10000000,
+      "BackupCount": 0,
+      "ProxyListenAddress": "",
+      "ProxyListenPort": 5802,
+      "MonitorInterval": 60,
+      "MaxOnDemandEdges": 0
+    },
+    "Overlays": {
+      "1234567": {
+        "NetDevice": {
+          "AutoDelete": true,
+          "Type": "OVS",
+          "SwitchProtocol": "BF",
+          "NamePrefix": "edgbr",
+          "MTU": 1410,
+          "AppBridge": {
+            "AutoDelete": true,
+            "Type": "OVS",
+            "NamePrefix": "brl",
+            "IP4": "Y.Y.Y.Y",
+            "PrefixLen": 24,
+            "MTU": 1410
+          }
+        },
+        "SDNController": {
+          "ConnectionType": "tcp",
+          "HostName": "127.0.0.1",
+          "Port": "6633"
+        }
+      }
+    }
+  }
+} 
+```
 
