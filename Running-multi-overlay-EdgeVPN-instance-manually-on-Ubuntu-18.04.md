@@ -5,7 +5,7 @@ Clone the following repository.
 ```
 git clone https://github.com/EdgeVPNio/evio.git
 ``` 
-Change into the evio directory, copy the tincan executable.  
+copy controller directory into a folder of your choice, also copy the tincan executable. In the following example both of them have been copied to the path "/home/osboxes/Downloads/EVPN/".  
 Create a config file for supporting two overlays, notice several modules have two sections corresponding to the two overlays. Keep in mind that the overlays should have non conflicting private IP subnets and the XMPP ID's used to bootstrap the two overlays should not be friends with each other. Shown below is a populated sample config file "mconfig.json".  
 ```
 {
