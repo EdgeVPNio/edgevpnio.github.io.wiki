@@ -153,7 +153,7 @@ Create a config file for supporting two overlays, notice several modules have tw
 }
 
 ```  
-Note, here we have two overlays with overlay ID's "A1A111A","B1B111B" respectively. While "A1A111A" uses BoundedFlood, "B1B111B" uses STP.  
+Note, here we have two overlays with overlay ID's "A1A111A","B1B111B" respectively. While "A1A111A" uses SDN BoundedFlood, "B1B111B" uses STP. Another key difference between the two overlays is the fact that while "A1A111A" has a IPv4 address setup by the controller, "B1B111B" does not.
 # Starting the instance  
 Assuming that the XMPP server has been setup and the XMPP ID's are also properly configured.   
 ```
