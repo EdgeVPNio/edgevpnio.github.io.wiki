@@ -155,7 +155,7 @@ Create a config file for supporting two overlays, notice several modules have tw
 ```  
 Note, here we have two overlays with overlay ID's "A1A111A","B1B111B" respectively. While "A1A111A" uses SDN BoundedFlood, "B1B111B" uses STP. Another key difference between the two overlays is the fact that while "A1A111A" has a IPv4 address setup by the controller, "B1B111B" does not.
 # Starting the instance  
-Assuming that the XMPP server has been setup and the XMPP ID's are also properly configured.   
+Assuming that the XMPP server has been setup and the XMPP ID's are also properly configured invoke the below commands on terminal. Make sure that the IP4 addresses under the overlay section for nodes are different as well as the NodeID in the CFx section in the mconfig.json file.   
 ```
 osboxes@godev:~/Downloads/EVPN$ ls
 bf.log  config.json  controller  ctrl.log  ctrl.log.1  mconfig.json  tincan  tincan_log_0
@@ -166,4 +166,139 @@ Start the tincan and controller processes manually.
 sudo ./tincan &  
 cd controller  
 sudo python3 Controller.py -c ../mconfig.json &
+```  
+If the invocations are successful one must see something like the below, in the illustrated setup two nodes are participating in both the overlays so we expect to see two tunnels, one for each overlay respectively.  
 ```
+osboxes@godev:~/Downloads/EVPN/controller$ ifconfig -a
+br-e1260902faf7: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
+        inet 172.18.0.1  netmask 255.255.0.0  broadcast 172.18.255.255
+        ether 02:42:cc:89:bf:dc  txqueuelen 0  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+brlA1A111A: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1410
+        inet 10.10.100.1  netmask 255.255.0.0  broadcast 0.0.0.0
+        inet6 fe80::4c70:45ff:fe2d:b341  prefixlen 64  scopeid 0x20<link>
+        ether 4e:70:45:2d:b3:41  txqueuelen 1000  (Ethernet)
+        RX packets 38  bytes 3308 (3.3 KB)
+        RX errors 0  dropped 2  overruns 0  frame 0
+        TX packets 54  bytes 6124 (6.1 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+chnl-a100001: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1410
+        inet6 fe80::4455:61ff:fe5d:cdc5  prefixlen 64  scopeid 0x20<link>
+        ether 46:55:61:5d:cd:c5  txqueuelen 1000  (Ethernet)
+        RX packets 91  bytes 6655 (6.6 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 27  bytes 3152 (3.1 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+docker0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 172.17.0.1  netmask 255.255.0.0  broadcast 172.17.255.255
+        inet6 fe80::42:75ff:feea:57d2  prefixlen 64  scopeid 0x20<link>
+        ether 02:42:75:ea:57:d2  txqueuelen 0  (Ethernet)
+        RX packets 520  bytes 326451 (326.4 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 687  bytes 266258 (266.2 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+ens33: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.81.133  netmask 255.255.255.0  broadcast 192.168.81.255
+        inet6 fe80::2d1a:e4da:134c:9b0e  prefixlen 64  scopeid 0x20<link>
+        ether 00:0c:29:ef:a1:94  txqueuelen 1000  (Ethernet)
+        RX packets 7438  bytes 8377918 (8.3 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 4352  bytes 433616 (433.6 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+evioA1A111A: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1410
+        inet6 fe80::7041:32ff:fedf:9a45  prefixlen 64  scopeid 0x20<link>
+        ether 72:41:32:df:9a:45  txqueuelen 1000  (Ethernet)
+        RX packets 26  bytes 2532 (2.5 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 27  bytes 3152 (3.1 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+evioB1B111B: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1410
+        inet6 fe80::fc81:b6ff:fe08:844b  prefixlen 64  scopeid 0x20<link>
+        ether fe:81:b6:08:84:4b  txqueuelen 1000  (Ethernet)
+        RX packets 8  bytes 596 (596.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 28  bytes 3222 (3.2 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 2006  bytes 579037 (579.0 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 2006  bytes 579037 (579.0 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+ovs-system: flags=4098<BROADCAST,MULTICAST>  mtu 1500
+        ether 0a:77:75:07:33:b7  txqueuelen 1000  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+tnl-a100001: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1410
+        inet6 fe80::d413:d2ff:fe87:6d7e  prefixlen 64  scopeid 0x20<link>
+        ether d6:13:d2:87:6d:7e  txqueuelen 1000  (Ethernet)
+        RX packets 59  bytes 8445 (8.4 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 32  bytes 3752 (3.7 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+veth77ee010: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet6 fe80::ecb4:86ff:fead:a88e  prefixlen 64  scopeid 0x20<link>
+        ether ee:b4:86:ad:a8:8e  txqueuelen 0  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 70  bytes 8560 (8.5 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+vethbb4645d: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet6 fe80::5483:15ff:fe51:3ebf  prefixlen 64  scopeid 0x20<link>
+        ether 56:83:15:51:3e:bf  txqueuelen 0  (Ethernet)
+        RX packets 520  bytes 333731 (333.7 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 688  bytes 265775 (265.7 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+osboxes@godev:~/Downloads/EVPN/controller$ sudo ovs-vsctl show
+[sudo] password for osboxes: 
+f269da11-336f-43cc-ae9d-692fb4098c0f
+    Bridge "evioB1B111B"
+        Port "chnl-a100001"
+            Interface "chnl-a100001"
+        Port "evioB1B111B"
+            Interface "evioB1B111B"
+                type: internal
+    Bridge "brlA1A111A"
+        Port "brl-pp0"
+            Interface "brl-pp0"
+                type: patch
+                options: {peer="evi-pp0"}
+        Port "brlA1A111A"
+            Interface "brlA1A111A"
+                type: internal
+    Bridge "evioA1A111A"
+        Controller "tcp:127.0.0.1:6633"
+            is_connected: true
+        Port "evi-pp0"
+            Interface "evi-pp0"
+                type: patch
+                options: {peer="brl-pp0"}
+        Port "evioA1A111A"
+            Interface "evioA1A111A"
+                type: internal
+        Port "tnl-a100001"
+            Interface "tnl-a100001"
+    ovs_version: "2.9.2"
+
+
+```  
+Note that as specified in the config file - we have a network ("evioA1A111A") and app-bridge ("brlA1A111A") for the overlay "A1A111A". Tunnels for this overlay have a prefix - "tnl". Overlay "B1B111B" is configured to have only a netDevice bridge ("evioB1B111B"), and tunnels for this overlay have a prefix "chnl" as configured. In the shown set up we have two tunnels "tnl-a100001", "chnl-a100001" attached to the respective bridges of their overlays.
