@@ -301,4 +301,16 @@ f269da11-336f-43cc-ae9d-692fb4098c0f
 
 
 ```  
-Note that as specified in the config file - we have a network ("evioA1A111A") and app-bridge ("brlA1A111A") for the overlay "A1A111A". Tunnels for this overlay have a prefix - "tnl". Overlay "B1B111B" is configured to have only a netDevice bridge ("evioB1B111B"), and tunnels for this overlay have a prefix "chnl" as configured. In the shown set up we have two tunnels "tnl-a100001", "chnl-a100001" attached to the respective bridges of their overlays.
+Note that as specified in the config file - we have a network ("evioA1A111A") and app-bridge ("brlA1A111A") for the overlay "A1A111A". Tunnels for this overlay have a prefix - "tnl". Overlay "B1B111B" is configured to have only a netDevice bridge ("evioB1B111B"), and tunnels for this overlay have a prefix "chnl" as configured. In the shown set up we have two tunnels "tnl-a100001", "chnl-a100001" attached to the respective bridges of their overlays. 
+We can test the tunnel by verifying ICMP between the two nodes on the overlay.  
+```
+osboxes@godev:~/Downloads/EVPN/controller$ ping 10.10.100.2
+PING 10.10.100.2 (10.10.100.2) 56(84) bytes of data.
+64 bytes from 10.10.100.2: icmp_seq=1 ttl=64 time=12.4 ms
+64 bytes from 10.10.100.2: icmp_seq=2 ttl=64 time=0.653 ms
+64 bytes from 10.10.100.2: icmp_seq=3 ttl=64 time=0.494 ms
+^C
+--- 10.10.100.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2016ms
+rtt min/avg/max/mdev = 0.494/4.540/12.473/5.609 ms
+```
