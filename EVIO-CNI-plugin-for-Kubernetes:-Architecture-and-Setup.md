@@ -162,6 +162,13 @@ ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 --user root:root user
 ```  
 section in evioCNI.yml file to be populated is as below.  
 ```
+osboxes@osboxes:~/Documents/evioCNI$ echo -n 'evpnUser' | base64
+ZXZwblVzZXI=
+osboxes@osboxes:~/Documents/evioCNI$ echo -n 'pass' | base64
+cGFzcw==
+osboxes@osboxes:~/Documents/evioCNI$ 
+```  
+```
 apiVersion: v1
 kind: Secret
 metadata:
