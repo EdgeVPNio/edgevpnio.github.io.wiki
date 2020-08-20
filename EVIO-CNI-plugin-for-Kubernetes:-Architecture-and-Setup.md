@@ -146,17 +146,17 @@ wget https://github.com/saumitraaditya/evioCNI/raw/master/evioDeployment/evioCNI
 Here bridge is the evioBridge for your respective podNetwork EdgeVPN overlay, podCIDR should match with the one in kubeadm init command and nodeBits are as described earlier. dataStore is the end point address of the etcd store on the EdgeVPN node overlay. In the example configuration access to data store is not authenticated. If auth is set to "true", username,password authentication will be used to access the etcd store, this would entail both configuring the etcd store appropriately and configuring the username and password as base64 encoded literals in secret section of the evioCNI.yml file.
 etcd store can be configured using the below steps, note that the datastore prefix should be "evpn".  
 ```
-ETCDCTL_API=3 etcdctl --endpoints http://0.0.0.0:42000 user add root
+ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 user add root
 
-ETCDCTL_API=3 etcdctl --endpoints http://0.0.0.0:42000 auth enable
+ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 auth enable
 
-ETCDCTL_API=3 etcdctl --endpoints http://0.0.0.0:42000 --user root:root role add evpnManager
+ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 --user root:root role add evpnManager
 
-ETCDCTL_API=3 etcdctl --endpoints http://0.0.0.0:42000 --user root:root role grant-permission evpnManager --prefix=true readwrite /evpn/
+ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 --user root:root role grant-permission evpnManager --prefix=true readwrite /evpn/
 
-ETCDCTL_API=3 etcdctl --endpoints http://0.0.0.0:42000 --user root:root user add evpnUser
+ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 --user root:root user add evpnUser
 
-ETCDCTL_API=3 etcdctl --endpoints http://0.0.0.0:42000 --user root:root user grant-role evpnUser evpnManager
+ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 --user root:root user grant-role evpnUser evpnManager
 ```  
 section in evioCNI.yml file to be populated is as below.  
 ```
