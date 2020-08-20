@@ -59,7 +59,7 @@ osboxes@osboxes:~$
 * Kubernetes cluster has been bootstrapped, with kubelet configured to use EdgeVPN private addresses.    
 
 # Deploying flannel plugin  
-* Retrive kube-flannel.yml file using wget or your preferred method.  
+* Retrive kube-flannel.yml file using wget or your preferred method (see website below).  
 [coreos/flannel website](https://github.com/coreos/flannel)  
 * Add argument  - --iface=<EdgeVPN_interface_name> corresponding to container command "/opt/bin/flanneld" in the kube-flannel.yml deployment file as shown in the below example where the interface name for EdgeVPN is "brlA1A111A"  
 ```
