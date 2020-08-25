@@ -57,7 +57,7 @@ Instruction on installing kubeadm and associated tools can be found in the linke
 [Install kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/)  
 Verify kubeadm has been successfully setup.  
   
-* Install etcd data-store, There might be conflicts instantiating etcd on the Kubernetes master node, if possible chose a different node or resolve conflicts in listening ports. Make sure that the datastrore is reachable by all nodes part of the Kubernetes cluster.  
+* Install etcd data-store, There might be conflicts instantiating etcd on the Kubernetes master node (reason for listening port 42000 in the following command). Make sure that the datastore is reachable by all nodes part of the Kubernetes cluster.  
 ```
 docker run -d  -p 42000:42000 --env ALLOW_NONE_AUTHENTICATION=yes --env ETCD_ADVERTISE_CLIENT_URLS=http://0.0.0.0:42000 --env ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:42000 --name etcd bitnami/etcd
 ```  
@@ -138,7 +138,7 @@ wget https://github.com/saumitraaditya/evioCNI/raw/master/evioDeployment/evioCNI
      "isDefaultGateway": true,
      "isIPMasq": true,
      "nodeBits": "8",
-     "podCIDR": "10.244.0.16/20",
+     "podCIDR": "10.244.0.16/16",
      "dataStore": "10.10.100.1:42000",
      "auth": false
     }
