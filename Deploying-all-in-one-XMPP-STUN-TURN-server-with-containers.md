@@ -147,21 +147,13 @@ mysql-userdb="host=MYSQL_CONTAINER_IP dbname=turnserver user=root password=your_
 
 * Make sure you replace SERVER_IP with the address of your server!!
 * Make sure you replace your_mysql_root_password!!
-* Replace MYSQL_CONTAINER_IP with the IP address of your evio-mysql container. This is a private address, and you can determine it in different ways; by going inside the evioas follows:
+* Replace MYSQL_CONTAINER_IP with the IP address of your evio-mysql container. This is a private address, and you can determine it as follows:
 
 ```
-$ docker exec -it evio-mysql bash
-# cat /etc/hosts
-127.0.0.1	localhost
-::1	localhost ip6-localhost ip6-loopback
-fe00::0	ip6-localnet
-ff00::0	ip6-mcastprefix
-ff02::1	ip6-allnodes
-ff02::2	ip6-allrouters
-172.17.0.2	8a6a3ede3c49     <- THIS IS THE CONTAINER'S IP ADDRESS
+$ docker inspect evio-mysql | grep IPAddress
 ```
 
-Now run the evio-coturn container - note that it binds to the host network, since it uses many ports for relaying:
+Now you're run the evio-coturn container - note that it binds to the host network, since it uses many ports for relaying:
 
 ```
 $ docker run -d --network=host --name evio-coturn -v /home/ubuntu/coturn/turnserver.conf:/etc/coturn/turnserver.conf       instrumentisto/coturn -c /etc/coturn/turnserver.conf
@@ -174,6 +166,39 @@ $ docker cp evio-coturn:/usr/share/turnserver/schema.sql turnserver.sql
 $ docker cp turnserver.sql evio-mysql:/turnserver.sql
 $ docker exec -it evio-coturn sh
 # mysql -u root --password=your_mysql_root_password turnserver < /turnserver.sql
+```
+
+### Adding users
+
+You're done with the basic installation steps! Now you're ready to add users.
+
+The Evio team is developing scripts that will help in the creation of users in XMPP, TURN, as well as Evio configuration files. We'll add to this page as we progress.
+
+If you want to manually create XMPP users/groups, the SQL commands you need to use follow this template (assuming you are using plain passwords):
+
+```
+INSERT INTO ofUser (username, email, iterations, plainPassword, creationDate, modificationDate) VALUES ('node1', 'someone@email.com', 4096, 'some_password_1'
+, 1599071130973, 1599071130973);
+INSERT INTO ofUser (username, email, iterations, plainPassword, creationDate, modificationDate) VALUES ('node2', 'someone@email.com', 4096, 'some_password_2'
+, 1599071130973, 1599071130973);
+INSERT INTO ofUser (username, email, iterations, plainPassword, creationDate, modificationDate) VALUES ('node3', 'someone@email.com', 4096, 'some_password_3'
+, 1599071130973, 1599071130973);
+INSERT INTO ofGroup (groupName) VALUES ('mygroup');
+INSERT INTO ofGroupUser (groupName, username, administrator) VALUES ('mygroup', 'node1', 0);
+INSERT INTO ofGroupUser (groupName, username, administrator) VALUES ('mygroup', 'node2', 0);
+INSERT INTO ofGroupUser (groupName, username, administrator) VALUES ('mygroup', 'node3', 0);
+INSERT INTO ofGroupProp (groupName, name, propValue) VALUES ('mygroup', 'sharedRoster.displayName', 'mygroup');
+INSERT INTO ofGroupProp (groupName, name, propValue) VALUES ('mygroup', 'sharedRoster.groupList', '');
+INSERT INTO ofGroupProp (groupName, name, propValue) VALUES ('mygroup', 'sharedRoster.showInRoster', 'onlyGroup');
+```
+
+And for TURN users, you can use the turnadmin program that's available within evio-coturn (replace 172.17.0.2 with the evio-mysql container's IP):
+
+```
+$ docker exec -it evio-coturn sh
+# turnadmin --mysql-userdb "host=172.17.0.2 dbname=turnserver user=root password=your_mysql_root_password connect_timeout=30 read_timeout=30" -a -r local -u node1 -p some_password_1
+# turnadmin --mysql-userdb "host=172.17.0.2 dbname=turnserver user=root password=your_mysql_root_password connect_timeout=30 read_timeout=30" -a -r local -u node2 -p some_password_2
+# turnadmin --mysql-userdb "host=172.17.0.2 dbname=turnserver user=root password=your_mysql_root_password connect_timeout=30 read_timeout=30" -a -r local -u node3 -p some_password_3
 ```
 
 
