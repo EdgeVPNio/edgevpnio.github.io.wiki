@@ -18,13 +18,13 @@ Ideally, you should run these on a VM that has a public IP address and a DNS nam
 
 The firewall/security group settings of the VM hosting these services needs to be setup so the following inbound ports are open:
 
-'''
-Custom UDP	UDP	3478	0.0.0.0/0	STUN
-Custom UDP	UDP	49160 - 59200	0.0.0.0/0	TURN	-
-Custom TCP	TCP	5223	0.0.0.0/0	XMPP
-Custom TCP	TCP	9090	0.0.0.0/0	OpenFire admin
-Custom TCP	TCP	5222	0.0.0.0/0	XMPP
-'''
+```
+Custom UDP  UDP  3478           0.0.0.0/0  STUN
+Custom UDP  UDP  49160 - 59200  0.0.0.0/0  TURN
+Custom TCP  TCP  5223           0.0.0.0/0  XMPP
+Custom TCP  TCP  9090           0.0.0.0/0  OpenFire admin
+Custom TCP  TCP  5222           0.0.0.0/0  XMPP
+```
 
 The instructions below assume you are running in an EC2 instance with username ubuntu, home directory /home/ubuntu.
 
