@@ -84,7 +84,11 @@ Now, copy the join command shown in the manager, and run them (as root) in the o
 sudo kubeadm join 10.10.100.1:6443 --token yxigqc.vwmi19vbiedklgp7     --discovery-token-ca-cert-hash sha256:590b6698140222b480549e0c7f949ecb4db96c961f388a6377765efe8fde35f1
 ```
 
-## 
+## Setup Flannel in Kubernetes manager node
+
+[Please refer to this document to setup Flannel in the manager node](https://edgevpn.io/flannel/)
+
+
 
 
 
