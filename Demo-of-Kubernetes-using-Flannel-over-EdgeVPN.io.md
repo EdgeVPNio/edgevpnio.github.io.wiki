@@ -88,6 +88,36 @@ sudo kubeadm join 10.10.100.1:6443 --token yxigqc.vwmi19vbiedklgp7     --discove
 
 [Please refer to this document to setup Flannel in the manager node](https://edgevpn.io/flannel/)
 
+## Miscellaneous
+
+### To rejoin a node
+
+If a node needs to rejoin. 
+
+First, on the manager node, create a join token and delete the node (in this example, we use the name mynode2):
+
+```
+kubeadm token create --print-join-command
+sudo kubectl delete node mynode2
+```
+
+Then, on the cluster node that is rejoining:
+
+```
+sudo swapoff -a
+sudo rm /etc/kubernetes/kubelet.conf
+sudo rm /etc/kubernetes/pki/ca.crt
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Then, paste the kubeadm join command generated above (the join command looks like this):
+
+```
+sudo kubeadm join 10.10.100.1:6443 --token ...
+```
+
+
 
 
 
