@@ -88,6 +88,94 @@ sudo kubeadm join 10.10.100.1:6443 --token yxigqc.vwmi19vbiedklgp7     --discove
 
 [Please refer to this document to setup Flannel in the master node](https://edgevpn.io/flannel/)
 
+## Deploying test containers
+
+In the master node, paste the contents below into a file named test1.yaml, changing nodeName in the configuration to the name of the node you want to deploy (in the example below, we use mynode1). This runs a simple dnsutils test container:
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dnsutils1
+  namespace: default
+spec:
+  nodeName: mynode1
+  containers:
+  - name: dnsutils
+    image: gcr.io/kubernetes-e2e-test-images/dnsutils:1.3
+    command:
+      - sleep
+      - "3600"
+    imagePullPolicy: IfNotPresent
+  restartPolicy: Always
+```
+
+Then deploy with:
+
+```
+sudo kubectl apply -f test1.yaml
+```
+
+To check that the pod is running:
+
+```
+sudo kubectl get pods -o wide
+```
+
+You should see an output like this - the IP address is a Flannel IP address:
+
+```
+NAME        READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+dnsutils1   1/1     Running   0          48s   10.244.2.3   mynode1           <none>           <none>
+```
+
+You can copy test1.yaml to test2.yaml, edit the name to dnsutil2 and change the node name to deploy on another node (in this example, mynode2):
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dnsutils2
+  namespace: default
+spec:
+  nodeName: mynode2
+  containers:
+  - name: dnsutils
+    image: gcr.io/kubernetes-e2e-test-images/dnsutils:1.3
+    command:
+      - sleep
+      - "3600"
+    imagePullPolicy: IfNotPresent
+  restartPolicy: Always
+```
+
+Then deploy with:
+
+```
+sudo kubectl apply -f test2.yaml
+```
+
+```
+sudo kubectl get pods -o wide
+```
+
+You should see an output like this - the IP address is a Flannel IP address:
+
+```
+NAME        READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+dnsutils1   1/1     Running   0          14m     10.244.2.3   mynode1         <none>           <none>
+dnsutils2   1/1     Running   0          4m30s   10.244.1.2   mynode2         <none>           <none>```
+```
+
+
+Now you can log in to one of the pods, and ping the other:
+
+```
+sudo kubectl exec -it -n default dnsutils1 /bin/sh
+/ # ping 10.244.1.2
+```
+
+
 ## Miscellaneous
 
 ### To rejoin a node
