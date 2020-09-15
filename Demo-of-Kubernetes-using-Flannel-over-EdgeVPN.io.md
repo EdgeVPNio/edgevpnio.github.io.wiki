@@ -68,7 +68,7 @@ You need to edit one single line in this file, to add --node-ip to KUBELET_CONFI
 Environment="KUBELET_CONFIG_ARGS=--config=/var/lib/kubelet/config.yaml --node-ip=10.10.100.1"
 ```
 
-## Start up the Kubernetes manager
+## Start up the Kubernetes master
 
 ```
 sudo systemctl daemon-reload
@@ -78,15 +78,15 @@ sudo kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address
 
 ## Start Kubernetes cluster nodes
 
-Now, copy the join command shown in the manager, and run them (as root) in the other nodes to join. The command will look like this:
+Now, copy the join command shown in the master, and run them (as root) in the other nodes to join. The command will look like this:
 
 ```
 sudo kubeadm join 10.10.100.1:6443 --token yxigqc.vwmi19vbiedklgp7     --discovery-token-ca-cert-hash sha256:590b6698140222b480549e0c7f949ecb4db96c961f388a6377765efe8fde35f1
 ```
 
-## Setup Flannel in Kubernetes manager node
+## Setup Flannel in Kubernetes master node
 
-[Please refer to this document to setup Flannel in the manager node](https://edgevpn.io/flannel/)
+[Please refer to this document to setup Flannel in the master node](https://edgevpn.io/flannel/)
 
 ## Miscellaneous
 
@@ -94,7 +94,7 @@ sudo kubeadm join 10.10.100.1:6443 --token yxigqc.vwmi19vbiedklgp7     --discove
 
 If a node needs to rejoin. 
 
-First, on the manager node, create a join token and delete the node (in this example, we use the name mynode2):
+First, on the master node: 1) create a join token, and 2) delete the node (in this example, the node rejoining is named mynode2):
 
 ```
 kubeadm token create --print-join-command
@@ -111,7 +111,7 @@ sudo systemctl daemon-reload
 sudo systemctl restart kubelet
 ```
 
-Then, paste the kubeadm join command generated above (the join command looks like this):
+Then, paste the kubeadm join command generated at the master above (the join command looks like this):
 
 ```
 sudo kubeadm join 10.10.100.1:6443 --token ...
