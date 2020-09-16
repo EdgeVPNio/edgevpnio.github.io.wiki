@@ -39,6 +39,19 @@ Check that your nodes are up and running, and that they can ping each other (pin
 Repeat the steps below in each node in your cluster:
 
 ```
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu bionic stable"
+sudo apt-get update -y
+sudo apt-get install -y openvswitch-switch \
+                        python3 python3-pip python3-venv \
+                        apt-transport-https \
+                        ca-certificates \
+                        curl git \
+                        software-properties-common \
+                        containerd.io \
+                        docker-ce-cli \
+                        docker-ce 
+
 cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
 net.bridge.bridge-nf-call-ip6tables = 1
 net.bridge.bridge-nf-call-iptables = 1
