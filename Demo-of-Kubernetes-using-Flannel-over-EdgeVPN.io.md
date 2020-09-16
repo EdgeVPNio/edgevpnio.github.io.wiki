@@ -148,13 +148,13 @@ containers:
 Now deploy the Flannel plugin:
 
 ```
-kubectl apply -f kube-flannel.yml 
+sudo kubectl apply -f kube-flannel.yml 
 ```
 
 You can verify that Flannel gets deployed on all nodes with:
 
 ```
-kubectl get pods --all-namespaces -o wide
+sudo kubectl get pods --all-namespaces -o wide
 ```
 
 ## On kubenode1, deploy test containers
