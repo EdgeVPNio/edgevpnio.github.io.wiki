@@ -1,12 +1,12 @@
 # Introduction
 
-This document outlines steps needed to boot a demo Kubernetes cluster using Evio.
+This document outlines a step-by-step demo to deploy a 4-node distributed Kubernetes cluster that uses EdgeVPN.io (Evio) as the underlying virtual network, and Flannel as a pod overlay that works on top of Evio.
 
-The instructions below assume installation starting from a fresh install of Ubuntu 18.04 LTS
+The instructions below assume installation starting from a fresh install of Ubuntu 18.04 LTS in four cluster nodes
 
-## Installing the Evio virtual network in all nodes
+## In all nodes: install Evio software and dependences
 
-Repeat the following steps on each node to install Evio and software dependences:
+On all nodes, go through these initial steps to install Evio and software dependences:
 
 ```
 apt-get update
@@ -17,11 +17,13 @@ wget https://github.com/EdgeVPNio/evio/releases/download/v20.7.2/edge-vpnio_20.7
 sudo apt install -y ./edge-vpnio_20.7_amd64.deb
 ```
 
+## In all nodes: configure Evio
+
 Now you need to copy a configuration file for your node(s). You can do so by [requesting trial accounts](https://edgevpn.io/trial/).
 
-The examples below assume you have received a trial account, and configuration files in Trialtest_config.zip. It also assumes your Kubernetes manager node has virtual address 10.10.100.1, and other nodes use addresses .2, .3, .4 and .5
+The examples below assume you have received a trial account, and configuration files in Trialtest_config.zip. It also assumes your Kubernetes manager node has virtual address 10.10.100.1, and other nodes use addresses 10.10.100.2, 10.10.100.3, and 10.10.100.4. The hostnames are kubenode1 (manager), kubenode2, kubenode3, and kubenode4, respectively.
 
-Run the following commands in each node - making sure you copy the proper configuration file (e.g. config-001.json for node .1, etc):
+Run the following commands in each node - making sure you copy the proper configuration file (e.g. config-001.json for kubenode1 10.10.100.1, etc):
 
 ```
 sudo apt-get install unzip
@@ -30,9 +32,9 @@ sudo cp config-001.json /etc/opt/edge-vpnio/config.json
 sudo systemctl start evio
 ```
 
-Check that your nodes are up and running, and that they can ping each other
+Check that your nodes are up and running, and that they can ping each other (ping by IP address, not by hostname - unless you have a DNS system in place for your cluster)
 
-## Installing Kubernetes software on all nodes
+## In all nodes: install Kubernetes and dependences
 
 Repeat the steps below in each node in your cluster:
 
@@ -56,19 +58,23 @@ sudo apt-mark hold kubelet kubeadm kubectl
 sudo swapoff -a
 ```
 
-Then, for each node, you need to edit the file below to configure with the node's Evio virtual IP address (e.g. 10.10.100.1 for the manager node):
+## In all nodes: configure Kubernetes to use Evio IP address
+
+For each node, you need to edit the file below to configure with the node's Evio virtual IP address (e.g. 10.10.100.1 for the manager node kubenode1):
 
 ```
 sudo vi /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
 ```
 
-You need to edit one single line in this file, to add --node-ip to KUBELET_CONFIG_ARGS, as below:
+You need to edit one single line in this file, to add the corresponding --node-ip to KUBELET_CONFIG_ARGS, as shown below:
 
 ```
 Environment="KUBELET_CONFIG_ARGS=--config=/var/lib/kubelet/config.yaml --node-ip=10.10.100.1"
 ```
 
-## Start up the Kubernetes master
+## In kubenode1 only, start up the Kubernetes manager
+
+In _kubenode1_ only, run:
 
 ```
 sudo systemctl daemon-reload
@@ -76,30 +82,72 @@ sudo systemctl restart kubelet
 sudo kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=10.10.100.1
 ```
 
-## Start Kubernetes cluster nodes
+## In kubenode2..4, join the cluster
 
-Now, copy the join command shown in the master, and run them (as root) in the other nodes to join. The command will look like this:
+Now, copy and paste the join command shown in the manager's output, and run the command (as root or with sudo) in the other nodes to join. The command will look like this (the token and hash will be different for your setup):
 
 ```
 sudo kubeadm join 10.10.100.1:6443 --token yxigqc.vwmi19vbiedklgp7     --discovery-token-ca-cert-hash sha256:590b6698140222b480549e0c7f949ecb4db96c961f388a6377765efe8fde35f1
 ```
 
-## Setup Flannel in Kubernetes master node
+## In kubenode1, check that the cluster nodes are connected
 
-[Please refer to this document to setup Flannel in the master node](https://edgevpn.io/flannel/)
+Verify that all nodes are connected to the cluster:
 
-## Deploying test containers
+```
+sudo kubectl get nodes -o wide
+```
 
-In the master node, paste the contents below into a file named test1.yaml, changing nodeName in the configuration to the name of the node you want to deploy (in the example below, we use mynode1). This runs a simple dnsutils test container:
+## In kubenode1 only, deploy Flannel 
+
+First, download the template kube-flannel.yml. You may check the latest version out using git, or download with wget:
+
+```
+wget https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
+```
+
+Now edit this file to add the argument -–iface= corresponding to container command "/opt/bin/flanneld" in the kube-flannel.yml deployment file as shown in the example below. (Note: make sure you edit the entry that corresponds to the -amd64 architecture - start by searching for -amd64)
+
+Add a new line with --iface= the name of the bridge created by Evio in your host overlay; if you use a trial account, the name is "brl101000F" as below:
+
+```
+containers:
+      - name: kube-flannel
+        image: quay.io/coreos/flannel:v0.12.0-amd64
+        command:
+        - /opt/bin/flanneld
+        args:
+        - --ip-masq
+        - --kube-subnet-mgr
+        - --iface=brl101000F
+        resources:
+          requests:
+```
+
+Now deploy the Flannel plugin:
+
+```
+kubectl apply -f kube-flannel.yml 
+```
+
+You can verify that Flannel gets deployed on all nodes with:
+
+```
+kubectl get pods --all-namespaces -o wide
+```
+
+## On kubenode1, deploy test containers
+
+In the master node, paste the contents below into a file named testpod2.yaml. This runs a simple dnsutils test pod on kubenode2:
 
 ```
 apiVersion: v1
 kind: Pod
 metadata:
-  name: dnsutils1
+  name: dnsutils2
   namespace: default
 spec:
-  nodeName: mynode1
+  nodeName: kubenode2
   containers:
   - name: dnsutils
     image: gcr.io/kubernetes-e2e-test-images/dnsutils:1.3
@@ -113,7 +161,7 @@ spec:
 Then deploy with:
 
 ```
-sudo kubectl apply -f test1.yaml
+sudo kubectl apply -f testpod2.yaml
 ```
 
 To check that the pod is running:
@@ -126,19 +174,19 @@ You should see an output like this - the IP address is a Flannel IP address:
 
 ```
 NAME        READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
-dnsutils1   1/1     Running   0          48s   10.244.2.3   mynode1           <none>           <none>
+dnsutils2   1/1     Running   0          48s   10.244.2.3   kubenode2         <none>           <none>
 ```
 
-You can copy test1.yaml to test2.yaml, edit the name to dnsutil2 and change the node name to deploy on another node (in this example, mynode2):
+You can copy testpod2.yaml to testpod3.yaml and testpod4.yaml, then edit these files to change the name to dnsutil3 and dnsutil4 (respectively) and change the node name to deploy on kubenode3 and kubenode4, respectively:
 
 ```
 apiVersion: v1
 kind: Pod
 metadata:
-  name: dnsutils2
+  name: dnsutils3
   namespace: default
 spec:
-  nodeName: mynode2
+  nodeName: kubenode3
   containers:
   - name: dnsutils
     image: gcr.io/kubernetes-e2e-test-images/dnsutils:1.3
@@ -152,8 +200,11 @@ spec:
 Then deploy with:
 
 ```
-sudo kubectl apply -f test2.yaml
+sudo kubectl apply -f testpod3.yaml
+sudo kubectl apply -f testpod4.yaml
 ```
+
+Check that the pods are running:
 
 ```
 sudo kubectl get pods -o wide
@@ -163,15 +214,14 @@ You should see an output like this - the IP address is a Flannel IP address:
 
 ```
 NAME        READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
-dnsutils1   1/1     Running   0          14m     10.244.2.3   mynode1         <none>           <none>
-dnsutils2   1/1     Running   0          4m30s   10.244.1.2   mynode2         <none>           <none>```
+dnsutils2   1/1     Running   0          14m     10.244.2.3   kubenode2       <none>           <none>
+dnsutils3   1/1     Running   0          4m30s   10.244.1.2   kubenode3       <none>           <none>```
 ```
 
-
-Now you can log in to one of the pods, and ping the other:
+Now you can log in to one of the pods, and ping the other (replace the 10.244.1.2 IP address below with the one assigned by Flannel for your setup)
 
 ```
-sudo kubectl exec -it -n default dnsutils1 /bin/sh
+sudo kubectl exec -it -n default dnsutils2 /bin/sh
 / # ping 10.244.1.2
 ```
 
