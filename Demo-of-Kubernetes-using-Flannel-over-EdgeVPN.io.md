@@ -121,20 +121,20 @@ sudo kubectl get nodes -o wide
 
 ## In kubenode1 only, deploy Flannel 
 
-First, download the template kube-flannel.yml. You may check the latest version out using git, or download with wget:
+First, download the template kube-flannel.yml. You may check the latest version out using git (it is found under Documentation), or download with wget:
 
 ```
 wget https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
 ```
 
-Now edit this file to add the argument -–iface= corresponding to container command "/opt/bin/flanneld" in the kube-flannel.yml deployment file as shown in the example below. (Note: make sure you edit the entry that corresponds to the -amd64 architecture - start by searching for -amd64)
+Now edit this file to add the argument -–iface= corresponding to container command "/opt/bin/flanneld" in the kube-flannel.yml deployment file as shown in the example below. (Note: make sure you edit entries that corresponds to the architecture you're using - there can be multiple containers: entries, and to be safe, you should add --iface to all)
 
 Add a new line with --iface= the name of the bridge created by Evio in your host overlay; if you use a trial account, the name is "brl101000F" as below:
 
 ```
 containers:
       - name: kube-flannel
-        image: quay.io/coreos/flannel:v0.12.0-amd64
+        image: quay.io/coreos/flannel:v0.13.0-rc2
         command:
         - /opt/bin/flanneld
         args:
