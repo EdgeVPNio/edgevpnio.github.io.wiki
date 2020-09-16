@@ -95,6 +95,14 @@ sudo systemctl restart kubelet
 sudo kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=10.10.100.1
 ```
 
+Then, run:
+
+```
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
 ## In kubenode2..4, join the cluster
 
 Now, copy and paste the join command shown in the manager's output, and run the command (as root or with sudo) in the other nodes to join. The command will look like this (the token and hash will be different for your setup):
