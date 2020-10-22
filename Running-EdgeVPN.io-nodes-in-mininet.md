@@ -273,7 +273,26 @@ docker exec -it mn.d1 /bin/bash -c "nohup /opt/edge-vpnio/evio-start"
 docker exec -it mn.d2 /bin/bash -c "nohup /opt/edge-vpnio/evio-start"
 ```
 
-If you do a docker ps at this point you should see:
+You should see the following in your terminal:
+
+```bash
+ * /etc/openvswitch/conf.db does not exist
+ * Creating empty database /etc/openvswitch/conf.db
+ * Starting ovsdb-server
+ * Configuring Open vSwitch system IDs
+ * Starting ovs-vswitchd
+ * Enabling remote OVSDB managers
+ * /etc/openvswitch/conf.db does not exist
+ * Creating empty database /etc/openvswitch/conf.db
+ * Starting ovsdb-server
+ * Configuring Open vSwitch system IDs
+ * Starting ovs-vswitchd
+ * Enabling remote OVSDB managers
+nohup: ignoring input and appending output to 'nohup.out'
+nohup: ignoring input and appending output to 'nohup.out'
+```
+
+If you do a `docker ps` at this point you should see:
 
 ```
 CONTAINER ID        IMAGE                                COMMAND             CREATED             STATUS              PORTS                                                                                                                                                                                                                                                                                                          NAMES
