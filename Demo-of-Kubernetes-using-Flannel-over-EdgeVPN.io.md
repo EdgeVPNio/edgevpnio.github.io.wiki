@@ -6,16 +6,7 @@ The instructions below assume installation starting from a fresh install of Ubun
 
 ## In all nodes: install Evio software and dependences
 
-On all nodes, go through these initial steps to install Evio and software dependences:
-
-```
-sudo apt-get update
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu bionic stable"
-sudo apt-get update -y
-wget https://github.com/EdgeVPNio/evio/releases/download/v20.7.2/edge-vpnio_20.7_amd64.deb
-sudo apt install -y ./edge-vpnio_20.7_amd64.deb
-```
+On all nodes, go through the [Evio installation steps](https://edgevpn.io/install).
 
 ## In all nodes: configure Evio
 
@@ -28,7 +19,7 @@ Run the following commands in each node - making sure you copy the proper config
 ```
 sudo apt-get install unzip
 unzip Trialtest_config.zip
-sudo cp config-001.json /etc/opt/edge-vpnio/config.json
+sudo cp config-001.json /etc/opt/evio/config.json
 sudo systemctl start evio
 ```
 
